@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a Next.js cold outreach tool for uploading contact CSVs, drafting email templates, and sending messages through a server-side SMTP connection.
 
 ## Getting Started
 
-First, run the development server:
+1. Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+2. Update `.env.local` with your Gmail SMTP settings:
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=9jobsapplicationservice@gmail.com
+SMTP_PASS=your-new-16-character-app-password
+SMTP_FROM=9jobsapplicationservice@gmail.com
+```
+
+Important:
+
+- Revoke the Gmail app password that was previously shared and generate a new one before using this app.
+- Do not use your normal Gmail password.
+- Keep `.env.local` private; it is ignored by Git.
+
+3. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+If SMTP variables are missing, the send API will return a clear configuration error.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- SMTP credentials are never collected in the browser.
+- The UI now expects server-side configuration in `.env.local`.
+- Gmail should use STARTTLS on port `587` with an app password.

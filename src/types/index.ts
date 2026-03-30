@@ -4,14 +4,7 @@ export interface ContactRow {
   name?: string;
   company?: string;
   position?: string;
-  [key: string]: any;
-}
-
-export interface SMTPConfig {
-  host: string;
-  port: number | string;
-  user: string;
-  pass: string;
+  [key: string]: unknown;
 }
 
 export type SendStatus = 'idle' | 'sending' | 'paused' | 'completed' | 'stopped';

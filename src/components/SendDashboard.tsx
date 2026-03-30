@@ -8,6 +8,7 @@ interface SendDashboardProps {
   total: number;
   sent: number;
   failed: number;
+  activeEmail: string | null;
   delayStr: string;
   setDelayStr: (val: string) => void;
   onStart: () => void;
@@ -17,16 +18,15 @@ interface SendDashboardProps {
 }
 
 export default function SendDashboard({
-  status, total, sent, failed, delayStr, setDelayStr, onStart, onPause, onStop, logs
+  status, total, sent, failed, activeEmail, delayStr, setDelayStr, onStart, onPause, onStop, logs,
 }: SendDashboardProps) {
-  
   const pending = total - sent - failed;
   const progressPercent = total > 0 ? ((sent + failed) / total) * 100 : 0;
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover-lift active:bg-gray-50 transition-colors">
       <h2 className="text-xl font-semibold mb-4 text-gray-800">Send Delivery Engine</h2>
-      
+
       <div className="flex items-center gap-6 mb-6">
         <div className="flex flex-col">
           <span className="text-sm text-gray-500 uppercase tracking-widest font-semibold">Total</span>
@@ -57,7 +57,7 @@ export default function SendDashboard({
 
       <div className="mb-6">
         <label className="text-sm font-medium text-gray-700 mr-2">Delay between emails (seconds):</label>
-        <input 
+        <input
           type="number"
           min="1"
           value={delayStr}
@@ -66,7 +66,7 @@ export default function SendDashboard({
           disabled={status === 'sending'}
         />
       </div>
-      
+
       <div className="w-full bg-gray-200 rounded-full h-2.5 mb-6 overflow-hidden shadow-inner">
         <div className={`${status === 'completed' ? 'bg-green-500' : 'bg-blue-600'} h-2.5 rounded-full transition-all duration-500 ${status === 'sending' ? 'animate-shimmer' : ''}`} style={{ width: `${progressPercent}%` }}></div>
       </div>
@@ -89,11 +89,21 @@ export default function SendDashboard({
         )}
       </div>
 
-      {logs.length > 0 && (
+      {(status === 'sending' && activeEmail) || logs.length > 0 ? (
         <div className="mt-8 border-t border-gray-200 pt-6">
           <h3 className="text-sm font-semibold uppercase text-gray-500 tracking-wider mb-4">Delivery Logs</h3>
           <div className="max-h-60 overflow-y-auto space-y-2 border border-gray-100 rounded-md p-2 bg-gray-50 custom-scrollbar">
-            {logs.map(log => (
+            {status === 'sending' && activeEmail && (
+              <div className="text-sm flex py-1 border-b border-gray-200 items-start animate-fade-in">
+                <span className="w-20 text-gray-400 shrink-0 text-xs mt-0.5">Now</span>
+                <Send className="w-4 h-4 text-blue-500 mr-2 shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-blue-700 truncate">{activeEmail}</p>
+                  <p className="text-xs text-blue-500 break-words">Request started...</p>
+                </div>
+              </div>
+            )}
+            {logs.map((log) => (
               <div key={log.id} className="text-sm flex py-1 border-b border-gray-200 last:border-0 items-start animate-fade-in">
                 <span className="w-20 text-gray-400 shrink-0 text-xs mt-0.5">{log.timestamp}</span>
                 {log.success ? (
@@ -109,7 +119,7 @@ export default function SendDashboard({
             ))}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
